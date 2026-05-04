@@ -1,0 +1,55 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          debian-chroot
+# Required-Start:    $local_fs $remote_fs
+# Required-Stop:     $local_fs $remote_fs
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: Bind-mounts del chroot Debian en /mnt/usb/debian
+# Description:       Prepara el chroot para que el comando `debian` entre limpio.
+### END INIT INFO
+
+CHROOT="/mnt/usb/debian"
+USB_MNT="/mnt/usb"
+MOUNT_SH="$USB_MNT/debian-mount.sh"
+UMOUNT_SH="$USB_MNT/debian-umount.sh"
+
+start() {
+    if ! mountpoint -q "$USB_MNT"; then
+        mount "$USB_MNT" 2>/dev/null || {
+            echo "debian-chroot: $USB_MNT no se pudo montar, abortando."
+            return 1
+        }
+    fi
+    [ -d "$CHROOT/etc" ] || {
+        echo "debian-chroot: $CHROOT no contiene un sistema Debian, no hago nada."
+        return 0
+    }
+    [ -x "$MOUNT_SH" ] || {
+        echo "debian-chroot: falta $MOUNT_SH"
+        return 1
+    }
+    "$MOUNT_SH"
+}
+
+stop() {
+    [ -x "$UMOUNT_SH" ] && "$UMOUNT_SH"
+}
+
+status() {
+    if mountpoint -q "$CHROOT/proc"; then
+        echo "debian-chroot: binds activos en $CHROOT"
+        return 0
+    else
+        echo "debian-chroot: sin binds"
+        return 3
+    fi
+}
+
+case "${1:-}" in
+    start)   start ;;
+    stop)    stop ;;
+    restart) stop; start ;;
+    status)  status ;;
+    *) echo "Uso: $0 {start|stop|restart|status}"; exit 1 ;;
+esac

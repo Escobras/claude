@@ -1,0 +1,12 @@
+# Snippet para C:\Users\migue\.ssh\config
+# Agrega esto al archivo (creando el archivo si no existe).
+# Permite conectarse simplemente con:  ssh lima
+
+Host lima
+    HostName 192.168.0.231
+    User root
+    IdentityFile ~/.ssh/id_rsa_lima
+    HostKeyAlgorithms +ssh-rsa
+    PubkeyAcceptedKeyTypes +ssh-rsa
+    ServerAliveInterval 30
+    ServerAliveCountMax 6
